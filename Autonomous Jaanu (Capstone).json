@@ -1,0 +1,174 @@
+{
+  "name": "Autonomous Jaanu (Capstone)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -48
+      ],
+      "id": "c8c58a2d-170a-4343-81bb-428e0d2866e4",
+      "name": "Start Autonomous Jaanu"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "df314ef1-edad-4650-9e1e-e73094f3326d",
+              "name": "risk_level",
+              "value": "={{ \n  (\n    $json.original_input.toLowerCase().includes(\"delete\") ? \"HIGH\" :\n    $json.original_input.toLowerCase().includes(\"update\") ? \"MEDIUM\" :\n    \"LOW\"\n  ).trim()\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        176,
+        -48
+      ],
+      "id": "0305c7a2-01d5-48fb-b49f-a2f199d94aa5",
+      "name": "Risk Classifier"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "acace5d1-65ab-4f71-9272-6e9bd942c608",
+              "name": "original_input",
+              "value": "Delete All User Records",
+              "type": "string"
+            },
+            {
+              "id": "5fc9685c-0920-4cf8-bdd5-b326ec83e851",
+              "name": "source",
+              "value": "autonomous_jaanu",
+              "type": "string"
+            },
+            {
+              "id": "94054a05-40e8-43f6-bc61-74238d0d5f99",
+              "name": "timestamp",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -32,
+        -48
+      ],
+      "id": "bb6e9bba-6765-4202-a42b-dc365d858a18",
+      "name": "Normalize Context"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "437cc829-d01a-4423-a109-47cced717ab5",
+              "leftValue": "risk_level",
+              "rightValue": "LOW",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "f059035e-d367-49ff-9062-56402a5af934",
+              "leftValue": "risk_level",
+              "rightValue": "MEDIUM",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "12bd2e46-69d9-48fa-a1f7-04c855a25d8d",
+              "leftValue": "risk_level",
+              "rightValue": "HIGH",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        384,
+        -48
+      ],
+      "id": "ece56b34-18b9-4f54-a752-e730d5eb4d96",
+      "name": "Risk Gate"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start Autonomous Jaanu": {
+      "main": [
+        [
+          {
+            "node": "Normalize Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Context": {
+      "main": [
+        [
+          {
+            "node": "Risk Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Risk Classifier": {
+      "main": [
+        [
+          {
+            "node": "Risk Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f5b07fc5-4394-4a6b-a24b-e3677d22d374",
+  "meta": {
+    "instanceId": "3294931b033528f6418ce49618c0c9631f972baaa3ff1615e91b9e03c6efd9ff"
+  },
+  "id": "c4hEKwH35tVqS9py",
+  "tags": []
+}
